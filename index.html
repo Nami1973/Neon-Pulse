@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WhatsApp Call & Chat — Neon Tunnel</title>
+  <style>
+    :root {
+      --wa-bg: #0b141a;
+      --wa-header: #111b21;
+      --wa-panel: #111b21;
+      --wa-input-bg: #202c33;
+      --wa-menu-bg: #233138;
+      --wa-bubble-in: #202c33;
+      --wa-bubble-out: #005c4b;
+      --wa-green: #00a884;
+      --wa-green-bright: #25d366;
+      --wa-text: #e9edef;
+      --wa-muted: #8696a0;
+      --wa-border: rgba(233, 237, 239, 0.12);
+      --wa-danger: #ea0038;
+      --header-h: clamp(56px, 8vh, 64px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--wa-bg);
+      color: var(--wa-text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* شريط علوي مطابق لألوان وترتيب واتساب */
+    header.wa-top {
+      height: var(--header-h);
+      background: var(--wa-header);
+      border-bottom: 1px solid var(--wa-border);
+      padding: 6px clamp(8px, 2.5vw, 14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .top-start {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 2vw, 10px);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .svg-btn {
+      background: transparent;
+      border: none;
+      color: var(--wa-text);
+      width: clamp(34px, 9.5vw, 40px);
+      height: clamp(34px, 9.5vw, 40px);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .svg-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .svg-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .wa-avatar {
+      width: clamp(36px, 10vw, 42px);
+      height: clamp(36px, 10vw, 42px);
+      border-radius: 50%;
+      background: #2a3942;
+      color: #d1d7db;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: clamp(13px, 3.8vw, 15px);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .wa-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wa-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wa-title {
+      font-weight: 600;
+      font-size: clamp(15px, 4.3vw, 17px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .net-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffb74d;
+      flex-shrink: 0;
+    }
+
+    .net-dot.ok {
+      background: var(--wa-green-bright);
+    }
+
+    .net-dot.err {
+      background: var(--wa-danger);
+    }
+
+    .wa-sub {
+      font-size: clamp(11px, 3.1vw, 12.5px);
+      color: var(--wa-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-end {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* القوائم المنسدلة بلون واتساب الداكن */
+    .wa-menu {
+      display: none;
+      position: absolute;
+      top: calc(var(--header-h) - 6px);
+      left: 0;
+      width: min(245px, 76vw);
+      max-height: 78dvh;
+      overflow-y: auto;
+      background: var(--wa-menu-bg);
+      border-radius: 12px;
+      padding: 6px 0;
+      z-index: 70;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .wa-menu.open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wa-menu button {
+      background: transparent;
+      border: none;
+      color: var(--wa-text);
+      padding: 12px 16px;
+      text-align: right;
+      font-size: clamp(13.5px, 3.8vw, 15px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .wa-menu button:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .wa-menu button.danger {
+      color: #ff6b81;
+    }
+
+    .wa-divider {
+      height: 1px;
+      background: var(--wa-border);
+      margin: 4px 0;
+    }
+
+    /* أشرطة البحث والهدف والمكالمة الواردة */
+    .top-strip {
+      display: none;
+      padding: 8px clamp(10px, 3vw, 14px);
+      background: var(--wa-header);
+      border-bottom: 1px solid var(--wa-border);
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .top-strip.show {
+      display: flex;
+    }
+
+    .incoming-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #064e40;
+      border-bottom: 1px solid rgba(37, 211, 102, 0.35);
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+
+    .incoming-bar.show {
+      display: flex;
+    }
+
+    /* الحاوية الرئيسية */
+    main.wa-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - var(--header-h));
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* خلفية وساحة الرسائل */
+    .messages-area {
+      flex: 1;
+      padding: clamp(10px, 3vw, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      background-color: var(--wa-bg);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .date-chip {
+      align-self: center;
+      background: #182229;
+      color: var(--wa-muted);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .e2ee-box {
+      align-self: center;
+      max-width: min(440px, 90%);
+      background: #182229;
+      color: #ffd279;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: clamp(12px, 3.2vw, 12.5px);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .bubble {
+      max-width: min(82%, 520px);
+      padding: 7px 11px;
+      border-radius: 10px;
+      border-top-right-radius: 2px;
+      background: var(--wa-bubble-in);
+      color: var(--wa-text);
+      font-size: clamp(13.5px, 3.8vw, 14.5px);
+      line-height: 1.45;
+      word-break: break-word;
+      align-self: flex-start;
+    }
+
+    .bubble.out {
+      align-self: flex-end;
+      background: var(--wa-bubble-out);
+      border-top-right-radius: 10px;
+      border-top-left-radius: 2px;
+    }
+
+    .bubble.hidden {
+      display: none;
+    }
+
+    .bubble-meta {
+      font-size: 10.5px;
+      color: rgba(233, 237, 239, 0.72);
+      margin-bottom: 3px;
+    }
+
+    /* صورة مصغرة داخل الفقاعة وتكبير عند الضغط */
+    .thumb-wrap {
+      position: relative;
+      display: inline-block;
+      margin-top: 5px;
+      cursor: pointer;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .thumb-img {
+      width: clamp(120px, 34vw, 175px);
+      max-height: 140px;
+      object-fit: cover;
+      display: block;
+      border-radius: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .thumb-wrap:hover .thumb-img {
+      transform: scale(1.02);
+    }
+
+    .thumb-hint {
+      position: absolute;
+      bottom: 5px;
+      left: 5px;
+      background: rgba(11, 20, 26, 0.78);
+      color: var(--wa-text);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .bubble audio {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* نافذة تكبير الصورة عند الضغط */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 100;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    .lightbox-stage img {
+      max-width: 95vw;
+      max-height: 78dvh;
+      border-radius: 10px;
+      transition: transform 0.2s ease;
+      object-fit: contain;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding-bottom: env(safe-area-inset-bottom, 4px);
+    }
+
+    /* شريط الإدخال السفلي بألوان وأيقونات واتساب */
+    .wa-composer {
+      background: var(--wa-bg);
+      padding: 6px clamp(8px, 2.5vw, 12px) calc(8px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+    }
+
+    .emoji-tray {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      background: var(--wa-input-bg);
+      border-radius: 14px;
+    }
+
+    .emoji-tray.open {
+      display: flex;
+    }
+
+    .emoji-tray button {
+      background: none;
+      border: none;
+      font-size: clamp(19px, 5vw, 22px);
+      cursor: pointer;
+    }
+
+    .composer-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wa-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--wa-input-bg);
+      border-radius: 26px;
+      padding: 4px 8px;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .wa-pill input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--wa-text);
+      font-size: clamp(14px, 4vw, 15.5px);
+      padding: 8px 6px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .wa-send-btn {
+      background: var(--wa-green);
+      color: #0b141a;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wa-mic-btn {
+      width: clamp(44px, 12vw, 50px);
+      height: clamp(44px, 12vw, 50px);
+      border-radius: 50%;
+      border: none;
+      background: var(--wa-green);
+      color: #0b141a;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wa-mic-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .wa-mic-btn.rec {
+      background: var(--wa-danger);
+      color: #ffffff;
+    }
+
+    /* شاشة المكالمة المطابقة لواتساب */
+    .wa-call-screen {
+      flex: 1;
+      padding: clamp(12px, 3.5vw, 20px) clamp(12px, 3.5vw, 18px) calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--wa-bg);
+    }
+
+    .call-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .call-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .call-peer-title {
+      font-size: clamp(20px, 5.5vw, 25px);
+      font-weight: 600;
+    }
+
+    .call-e2ee {
+      font-size: 12.5px;
+      color: var(--wa-muted);
+    }
+
+    .call-status {
+      font-size: 12.5px;
+      color: var(--wa-green-bright);
+      font-weight: 600;
+    }
+
+    .call-media-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .call-circle-avatar {
+      width: clamp(120px, 36vw, 160px);
+      height: clamp(120px, 36vw, 160px);
+      border-radius: 50%;
+      background: #4d3d26;
+      color: #f3c463;
+      display: grid;
+      place-items: center;
+      font-size: clamp(46px, 14vw, 64px);
+    }
+
+    .video-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .video-tile {
+      position: relative;
+      background: #111b21;
+      border: 1px solid var(--wa-border);
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-label {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(11, 20, 26, 0.72);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .wa-call-dock {
+      background: var(--wa-panel);
+      border-radius: 24px;
+      padding: clamp(16px, 4vw, 22px) clamp(10px, 3vw, 16px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(14px, 3.5vw, 18px) 8px;
+      justify-items: center;
+    }
+
+    .dock-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-round {
+      width: clamp(48px, 13vw, 56px);
+      height: clamp(48px, 13vw, 56px);
+      border-radius: 50%;
+      border: none;
+      background: var(--wa-input-bg);
+      color: var(--wa-text);
+      font-size: clamp(18px, 5vw, 21px);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .dock-round.active {
+      background: var(--wa-green);
+      color: #0b141a;
+    }
+
+    .dock-round.hangup {
+      background: var(--wa-danger);
+      color: #ffffff;
+    }
+
+    .dock-name {
+      font-size: clamp(11.5px, 3vw, 12.5px);
+      color: var(--wa-text);
+    }
+
+    /* الإعدادات والنفق وصوت الاتصال MP3 */
+    .pad-col {
+      padding: clamp(12px, 3.5vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wa-card {
+      background: var(--wa-panel);
+      border: 1px solid var(--wa-border);
+      border-radius: 14px;
+      padding: clamp(12px, 3.5vw, 16px);
+    }
+
+    .wa-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--wa-green-bright);
+      margin: 0 0 10px 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      color: var(--wa-muted);
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    select {
+      background: var(--wa-input-bg);
+      border: 1px solid var(--wa-border);
+      color: var(--wa-text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .wa-btn {
+      background: var(--wa-green);
+      color: #0b141a;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .wa-btn.secondary {
+      background: var(--wa-input-bg);
+      color: var(--wa-text);
+      border: 1px solid var(--wa-border);
+      font-weight: 600;
+    }
+
+    .wa-btn.accept {
+      background: var(--wa-green-bright);
+      color: #0b141a;
+    }
+
+    .wa-btn.reject {
+      background: var(--wa-danger);
+      color: #ffffff;
+    }
+
+    .note-text {
+      font-size: 12px;
+      color: var(--wa-muted);
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .status-banner {
+      display: none;
+      margin: 0 clamp(10px, 3vw, 14px) 8px;
+      background: var(--wa-input-bg);
+      border: 1px solid var(--wa-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط علوي مطابق لأيقونات وترتيب واتساب -->
+  <header class="wa-top">
+    <div class="top-start">
+      <button type="button" class="svg-btn" id="backBtn" title="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+
+      <div class="wa-avatar" id="headerAvatar">WA</div>
+
+      <div class="wa-title-wrap">
+        <div class="wa-title-row">
+          <span class="wa-title" id="headerTitle">واتساب</span>
+          <span class="net-dot" id="netDot"></span>
+          <span style="font-size:11px; color:var(--wa-muted);" id="netLabel">اتصال</span>
+        </div>
+        <div class="wa-sub" id="headerSub">بانتظار المتصلين...</div>
+      </div>
+    </div>
+
+    <div class="top-end">
+      <button type="button" class="svg-btn" id="videoMenuBtn" title="مكالمة فيديو">
+        <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      </button>
+
+      <button type="button" class="svg-btn" id="voiceTopBtn" title="مكالمة صوتية">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </button>
+
+      <button type="button" class="svg-btn" id="dotsMenuBtn" title="المزيد">
+        <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+
+      <div class="wa-menu" id="callDropdown">
+        <button type="button" id="optVoiceCall"><span>Voice call</span></button>
+        <button type="button" id="optVideoCall"><span>Video call</span></button>
+        <button type="button" id="optSelectPeer"><span>Select people</span></button>
+        <button type="button" id="optCallLink"><span>Send call link</span></button>
+        <button type="button" id="optScheduleCall"><span>Schedule call</span></button>
+      </div>
+
+      <div class="wa-menu" id="dotsDropdown">
+        <button type="button" id="optAccountTunnel"><span>نفق Cloudflare والحساب</span></button>
+        <button type="button" id="optMp3Ringtone"><span>صوت الاتصال (MP3 داخلي)</span></button>
+        <div class="wa-divider"></div>
+        <button type="button" id="optGroupInfo"><span>Group info</span></button>
+        <button type="button" id="optSearch"><span>Search</span></button>
+        <button type="button" id="optMute"><span id="muteLabel">Mute notifications</span></button>
+        <div class="wa-divider"></div>
+        <button type="button" id="optExport"><span>Export chat</span></button>
+        <button type="button" id="optClear" class="danger"><span>Clear chat</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="top-strip" id="searchBar">
+    <input type="text" id="searchInput" placeholder="ابحث في الرسائل..." style="flex:1; padding:8px 12px;" />
+    <button type="button" class="wa-btn secondary" id="closeSearchBtn" style="padding:8px 12px;">إغلاق</button>
+  </div>
+
+  <div class="top-strip" id="peerSelectBar">
+    <input type="text" id="targetPeerInput" placeholder="اسم الشخص أو رقم الشريحة أو بريد Google" style="flex:1; padding:8px 12px;" />
+    <button type="button" class="wa-btn secondary" id="closePeerBtn" style="padding:8px 12px;">تم</button>
+  </div>
+
+  <div class="incoming-bar" id="incomingBar">
+    <span id="incomingLabel" style="font-weight:700;">مكالمة واردة...</span>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="wa-btn accept" id="acceptBtn">رد</button>
+      <button type="button" class="wa-btn reject" id="rejectBtn">رفض</button>
+    </div>
+  </div>
+
+  <main class="wa-shell">
+    <!-- شاشة المحادثة -->
+    <section class="screen active" id="chatScreen">
+      <div class="messages-area" id="messagesArea">
+        <div class="date-chip" id="dateChip">Today</div>
+        <div class="e2ee-box">
+          🔒 Messages and calls are end-to-end encrypted. اضغط على أي صورة مرسلة لتكبيرها.
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusBanner"></div>
+
+      <!-- شريط الإدخال السفلي مطابق لترتيب وأيقونات واتساب -->
+      <div class="wa-composer">
+        <div class="emoji-tray" id="emojiTray">
+          <button type="button">😊</button>
+          <button type="button">😂</button>
+          <button type="button">❤️</button>
+          <button type="button">🔥</button>
+          <button type="button">👍</button>
+          <button type="button">🎉</button>
+          <button type="button">📞</button>
+          <button type="button">✨</button>
+        </div>
+
+        <div class="composer-line">
+          <div class="wa-pill">
+            <button type="button" class="svg-btn" id="emojiBtn" title="إيموجي">
+              <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+            </button>
+
+            <input type="text" id="msgInput" placeholder="Message" />
+
+            <label class="svg-btn" title="مرفق">
+              <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 015 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 005 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+              <input type="file" id="attachInput" accept="image/*" hidden />
+            </label>
+
+            <label class="svg-btn" title="كاميرا">
+              <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+            </label>
+
+            <button type="button" class="wa-send-btn" id="sendBtn">إرسال</button>
+          </div>
+
+          <button type="button" class="wa-mic-btn" id="micBtn" title="تسجيل صوتي">
+            <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة المكالمة -->
+    <section class="screen" id="callScreen">
+      <div class="wa-call-screen">
+        <div>
+          <div class="call-top-row">
+            <button type="button" class="svg-btn" id="callMinimizeBtn" title="تصغير">
+              <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </button>
+            <button type="button" class="svg-btn" id="callPickPeerBtn" title="اختيار متصل">
+              <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </button>
+          </div>
+
+          <div class="call-center">
+            <div class="call-peer-title" id="callPeerName">الطرف الآخر</div>
+            <div class="call-e2ee">🔒 End-to-end encrypted</div>
+            <div class="call-status" id="callStatusText">جاهز للاتصال</div>
+          </div>
+        </div>
+
+        <div class="call-media-box">
+          <div class="call-circle-avatar" id="callBigAvatar">👤</div>
+          <div class="video-pair">
+            <div class="video-tile">
+              <video id="localVideo" autoplay playsinline muted></video>
+              <div class="video-label">أنت</div>
+            </div>
+            <div class="video-tile">
+              <video id="remoteVideo" autoplay playsinline></video>
+              <div class="video-label" id="remoteLabel">الطرف الآخر</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-call-dock">
+          <div class="dock-col">
+            <button type="button" class="dock-round" id="speakerBtn">🔊</button>
+            <span class="dock-name">Speaker</span>
+          </div>
+          <div class="dock-col">
+            <button type="button" class="dock-round" id="videoBtn">📹</button>
+            <span class="dock-name">Video</span>
+          </div>
+          <div class="dock-col">
+            <button type="button" class="dock-round" id="muteBtn">🎙️</button>
+            <span class="dock-name" id="muteBtnCaption">Mute</span>
+          </div>
+          <div class="dock-col">
+            <button type="button" class="dock-round" id="voiceBtn">📞</button>
+            <span class="dock-name">Voice</span>
+          </div>
+          <div class="dock-col">
+            <button type="button" class="dock-round" id="shareBtn">📤</button>
+            <span class="dock-name">Share</span>
+          </div>
+          <div class="dock-col">
+            <button type="button" class="dock-round hangup" id="hangupBtn">📵</button>
+            <span class="dock-name">End</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة الإعدادات والنفق وصوت الاتصال MP3 -->
+    <section class="screen" id="settingsScreen">
+      <div class="pad-col">
+        <div class="wa-card">
+          <div class="wa-card-title">بيانات الحساب (اسم الشخص • رقم الشريحة • بريد Google)</div>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="cfgName">اسم الشخص</label>
+              <input type="text" id="cfgName" placeholder="اكتب اسم الشخص" />
+            </div>
+            <div class="input-group">
+              <label for="cfgPhone">رقم الشريحة</label>
+              <input type="tel" id="cfgPhone" placeholder="+964 770 000 0000" />
+            </div>
+            <div class="input-group">
+              <label for="cfgEmail">بريد Google</label>
+              <input type="email" id="cfgEmail" placeholder="name@gmail.com" />
+            </div>
+            <div class="input-group">
+              <label for="cfgMode">المعرّف الأساسي</label>
+              <select id="cfgMode">
+                <option value="phone">رقم الشريحة</option>
+                <option value="email">بريد Google</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-card">
+          <div class="wa-card-title">نفق Cloudflare والغرفة</div>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="cfgRoom">اسم الغرفة</label>
+              <input type="text" id="cfgRoom" value="whatsapp-room" />
+            </div>
+            <div class="input-group">
+              <label for="cfgServer">عنوان السيرفر / نفق Cloudflare</label>
+              <input type="text" id="cfgServer" placeholder="https://....trycloudflare.com أو http://127.0.0.1:3000" />
+            </div>
+          </div>
+          <p class="note-text">
+            شغّل السيرفر ثم اربطه بنفق Cloudflare وضع رابط <code>https://</code> هنا ليصل الطرف الآخر من أي شبكة.
+          </p>
+        </div>
+
+        <div class="wa-card" id="mp3Card">
+          <div class="wa-card-title">صوت الاتصال — إعداد ملف صوتي داخلي (MP3)</div>
+          <div class="input-group">
+            <label for="mp3FileInput">اختر ملف صوت MP3 داخلي من جهازك</label>
+            <input type="file" id="mp3FileInput" accept="audio/mpeg,audio/mp3,audio/*" />
+          </div>
+          <div class="note-text" id="mp3StatusText">الوضع الحالي: نغمة الاتصال الافتراضية</div>
+          <div class="btn-group">
+            <button type="button" class="wa-btn secondary" id="testRingBtn">تجربة صوت الاتصال</button>
+            <button type="button" class="wa-btn secondary" id="stopRingBtn">إيقاف الصوت</button>
+            <button type="button" class="wa-btn secondary" id="clearMp3Btn">حذف ملف MP3</button>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="wa-btn" id="saveSettingsBtn">حفظ وتطبيق</button>
+          <button type="button" class="wa-btn secondary" id="resetSettingsBtn">استعادة الافتراضي</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- عارض الصورة المكبرة عند الضغط -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-bar">
+      <span id="lightboxCaption" style="font-size:13px; color:var(--wa-muted);">عرض الصورة</span>
+      <button type="button" class="wa-btn secondary" id="closeLightboxBtn" style="padding:7px 14px;">إغلاق ✕</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="صورة مكبرة" />
+    </div>
+    <div class="lightbox-actions">
+      <button type="button" class="wa-btn secondary" id="zoomInBtn">تكبير +</button>
+      <button type="button" class="wa-btn secondary" id="zoomResetBtn">100%</button>
+      <button type="button" class="wa-btn secondary" id="zoomOutBtn">تصغير -</button>
+    </div>
+  </div>
+
+  <script>
+    const clientId = localStorage.getItem('wa_client_id') || ('u_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem('wa_client_id', clientId);
+
+    const defaultCfg = {
+      name: 'مستخدم واتساب',
+      phone: '',
+      email: '',
+      mode: 'phone',
+      room: 'whatsapp-room',
+      serverUrl: window.location.origin.startsWith('http') ? window.location.origin : 'http://127.0.0.1:3000',
+      muted: false,
+      mp3Name: '',
+      mp3DataUrl: ''
+    };
+
+    let cfg = { ...defaultCfg, ...JSON.parse(localStorage.getItem('wa_cfg') || '{}') };
+    if (!cfg.serverUrl) cfg.serverUrl = defaultCfg.serverUrl;
+
+    function baseUrl() {
+      return (cfg.serverUrl || window.location.origin).trim().replace(/\/+$/, '');
+    }
+
+    function activeHandle() {
+      if (cfg.mode === 'email' && cfg.email.trim()) return cfg.email.trim();
+      if (cfg.mode === 'phone' && cfg.phone.trim()) return cfg.phone.trim();
+      return cfg.email.trim() || cfg.phone.trim() || cfg.name.trim() || 'مستخدم';
+    }
+
+    function syncUI() {
+      const initials = (cfg.name || 'WA').trim().slice(0, 2).toUpperCase();
+      document.getElementById('headerAvatar').textContent = initials;
+      document.getElementById('callBigAvatar').textContent = initials.slice(0, 1) || '👤';
+      document.getElementById('headerTitle').textContent = cfg.room || 'واتساب';
+      document.getElementById('muteLabel').textContent = cfg.muted ? 'Unmute notifications' : 'Mute notifications';
+
+      document.getElementById('cfgName').value = cfg.name;
+      document.getElementById('cfgPhone').value = cfg.phone;
+      document.getElementById('cfgEmail').value = cfg.email;
+      document.getElementById('cfgMode').value = cfg.mode === 'email' ? 'email' : 'phone';
+      document.getElementById('cfgRoom').value = cfg.room;
+      document.getElementById('cfgServer').value = cfg.serverUrl;
+
+      document.getElementById('mp3StatusText').textContent = cfg.mp3DataUrl
+        ? `ملف MP3 الداخلي المفعّل: ${cfg.mp3Name || 'ملف صوتي'}`
+        : 'الوضع الحالي: نغمة الاتصال الافتراضية';
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('main.wa-shell .screen').forEach(s => s.classList.toggle('active', s.id === id));
+    }
+
+    document.getElementById('backBtn').addEventListener('click', () => showScreen('chatScreen'));
+    document.getElementById('callMinimizeBtn').addEventListener('click', () => showScreen('chatScreen'));
+    document.getElementById('callPickPeerBtn').addEventListener('click', () => {
+      showScreen('chatScreen');
+      document.getElementById('peerSelectBar').classList.add('show');
+      document.getElementById('targetPeerInput').focus();
+    });
+
+    // القوائم المنسدلة
+    const callDropdown = document.getElementById('callDropdown');
+    const dotsDropdown = document.getElementById('dotsDropdown');
+
+    function closeMenus() {
+      callDropdown.classList.remove('open');
+      dotsDropdown.classList.remove('open');
+    }
+
+    document.getElementById('videoMenuBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      dotsDropdown.classList.remove('open');
+      callDropdown.classList.toggle('open');
+    });
+
+    document.getElementById('voiceTopBtn').addEventListener('click', () => {
+      closeMenus();
+      startCall(false);
+    });
+
+    document.getElementById('dotsMenuBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      callDropdown.classList.remove('open');
+      dotsDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', closeMenus);
+
+    document.getElementById('optVoiceCall').addEventListener('click', () => {
+      closeMenus();
+      startCall(false);
+    });
+    document.getElementById('optVideoCall').addEventListener('click', () => {
+      closeMenus();
+      startCall(true);
+    });
+    document.getElementById('optSelectPeer').addEventListener('click', () => {
+      closeMenus();
+      document.getElementById('peerSelectBar').classList.add('show');
+      document.getElementById('targetPeerInput').focus();
+    });
+    document.getElementById('optCallLink').addEventListener('click', async () => {
+      closeMenus();
+      const link = `${baseUrl()} • الغرفة: ${cfg.room}`;
+      try { await navigator.clipboard.writeText(link); } catch {}
+      showBanner(`تم نسخ رابط الاتصال: <strong>${link}</strong>`);
+    });
+    document.getElementById('optScheduleCall').addEventListener('click', () => {
+      closeMenus();
+      showBanner(`جدولة مكالمة للغرفة <strong>${cfg.room}</strong> عبر: <strong>${baseUrl()}</strong>`);
+    });
+
+    const statusBanner = document.getElementById('statusBanner');
+    function showBanner(html) {
+      statusBanner.innerHTML = html;
+      statusBanner.classList.add('show');
+    }
+
+    document.getElementById('optAccountTunnel').addEventListener('click', () => {
+      closeMenus();
+      showScreen('settingsScreen');
+      document.getElementById('cfgServer').focus();
+    });
+
+    document.getElementById('optMp3Ringtone').addEventListener('click', () => {
+      closeMenus();
+      showScreen('settingsScreen');
+      document.getElementById('mp3Card').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('optGroupInfo').addEventListener('click', () => {
+      closeMenus();
+      showScreen('chatScreen');
+      const others = latestMembers.filter(m => m.id !== clientId);
+      const list = others.length
+        ? others.map(m => `• <strong>${m.name || 'مستخدم'}</strong> (${m.phone || ''} ${m.email || ''})`).join('<br>')
+        : 'لا يوجد متصلون آخرون حالياً.';
+      showBanner(`<strong>الغرفة:</strong> ${cfg.room}<br><strong>حسابك:</strong> ${cfg.name} • ${activeHandle()}<br><strong>المتصلون:</strong><br>${list}`);
+    });
+
+    const searchBar = document.getElementById('searchBar');
+    const searchInput = document.getElementById('searchInput');
+    document.getElementById('optSearch').addEventListener('click', () => {
+      closeMenus();
+      showScreen('chatScreen');
+      searchBar.classList.add('show');
+      searchInput.focus();
+    });
+    document.getElementById('closeSearchBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      document.querySelectorAll('#messagesArea .bubble').forEach(b => b.classList.remove('hidden'));
+      searchBar.classList.remove('show');
+    });
+    searchInput.addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('#messagesArea .bubble').forEach(b => {
+        b.classList.toggle('hidden', Boolean(q) && !b.textContent.toLowerCase().includes(q));
+      });
+    });
+
+    document.getElementById('closePeerBtn').addEventListener('click', () => {
+      document.getElementById('peerSelectBar').classList.remove('show');
+    });
+
+    document.getElementById('optMute').addEventListener('click', () => {
+      closeMenus();
+      cfg.muted = !cfg.muted;
+      localStorage.setItem('wa_cfg', JSON.stringify(cfg));
+      syncUI();
+      showBanner(cfg.muted ? 'تم كتم التنبيهات.' : 'تم تفعيل التنبيهات.');
+    });
+
+    document.getElementById('optExport').addEventListener('click', () => {
+      closeMenus();
+      const lines = Array.from(document.querySelectorAll('#messagesArea .bubble')).map(b => b.innerText.replace(/\n+/g, ' — '));
+      const blob = new Blob([lines.join('\n') || 'لا توجد رسائل'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chat-${cfg.room}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('optClear').addEventListener('click', () => {
+      closeMenus();
+      document.querySelectorAll('#messagesArea .bubble').forEach(b => b.remove());
+      statusBanner.classList.remove('show');
+    });
+
+    // صوت الاتصال الأصلي + ملف MP3 داخلي
+    let ringAudioEl = null;
+    let ringTimer = null;
+
+    function stopCallRingtone() {
+      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+      if (ringAudioEl) {
+        ringAudioEl.pause();
+        ringAudioEl.currentTime = 0;
+        ringAudioEl = null;
+      }
+    }
+
+    function playDefaultToneOnce() {
+      if (cfg.muted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.setValueAtTime(660, ctx.currentTime + 0.18);
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close().catch(() => {}); }, 360);
+      } catch {}
+    }
+
+    function startCallRingtone() {
+      if (cfg.muted) return;
+      stopCallRingtone();
+      if (cfg.mp3DataUrl) {
+        ringAudioEl = new Audio(cfg.mp3DataUrl);
+        ringAudioEl.loop = true;
+        ringAudioEl.play().catch(() => {});
+      } else {
+        playDefaultToneOnce();
+        ringTimer = setInterval(playDefaultToneOnce, 1400);
+      }
+    }
+
+    document.getElementById('mp3FileInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cfg.mp3Name = file.name;
+        cfg.mp3DataUrl = reader.result;
+        localStorage.setItem('wa_cfg', JSON.stringify(cfg));
+        syncUI();
+        showBanner(`تم حفظ ملف صوت الاتصال الداخلي: <strong>${file.name}</strong>`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('testRingBtn').addEventListener('click', () => startCallRingtone());
+    document.getElementById('stopRingBtn').addEventListener('click', () => stopCallRingtone());
+    document.getElementById('clearMp3Btn').addEventListener('click', () => {
+      stopCallRingtone();
+      cfg.mp3Name = '';
+      cfg.mp3DataUrl = '';
+      document.getElementById('mp3FileInput').value = '';
+      localStorage.setItem('wa_cfg', JSON.stringify(cfg));
+      syncUI();
+      showBanner('تم حذف ملف MP3 والعودة إلى نغمة الاتصال الافتراضية.');
+    });
+
+    // تكبير وتصغير الصور عند الضغط
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    let zoomScale = 1;
+
+    function applyZoom() {
+      lightboxImg.style.transform = `scale(${zoomScale})`;
+    }
+
+    function openLightbox(src, caption) {
+      zoomScale = 1;
+      applyZoom();
+      lightboxImg.src = src;
+      document.getElementById('lightboxCaption').textContent = caption || 'صورة';
+      lightbox.classList.add('open');
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+    });
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      zoomScale = Math.min(3, +(zoomScale + 0.35).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      zoomScale = Math.max(0.6, +(zoomScale - 0.35).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById('zoomResetBtn').addEventListener('click', () => {
+      zoomScale = 1;
+      applyZoom();
+    });
+
+    // الإيموجي والرسائل
+    const emojiTray = document.getElementById('emojiTray');
+    document.getElementById('emojiBtn').addEventListener('click', () => {
+      emojiTray.classList.toggle('open');
+    });
+    emojiTray.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        const inp = document.getElementById('msgInput');
+        inp.value += b.textContent;
+        inp.focus();
+      });
+    });
+
+    function setNetStatus(state, text) {
+      const dot = document.getElementById('netDot');
+      dot.className = 'net-dot ' + (state === 'ok' ? 'ok' : state === 'err' ? 'err' : '');
+      document.getElementById('netLabel').textContent = text;
+    }
+
+    function appendBubble(ev, isOut) {
+      const area = document.getElementById('messagesArea');
+      const div = document.createElement('div');
+      div.className = 'bubble' + (isOut ? ' out' : '');
+
+      const meta = document.createElement('div');
+      meta.className = 'bubble-meta';
+      const who = ev.fromHandle || ev.fromPhone || ev.fromEmail || '';
+      const tm = new Date(ev.ts || Date.now()).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+      meta.textContent = `${ev.fromName || 'مستخدم'}${who ? ` • ${who}` : ''} • ${tm}`;
+      div.appendChild(meta);
+
+      if (ev.text) {
+        const p = document.createElement('div');
+        p.textContent = ev.text;
+        div.appendChild(p);
+      }
+
+      if (ev.imageData) {
+        const wrap = document.createElement('div');
+        wrap.className = 'thumb-wrap';
+        const img = document.createElement('img');
+        img.className = 'thumb-img';
+        img.src = ev.imageData;
+        img.alt = 'صورة مرسلة';
+        const hint = document.createElement('span');
+        hint.className = 'thumb-hint';
+        hint.textContent = 'اضغط للتكبير';
+        wrap.appendChild(img);
+        wrap.appendChild(hint);
+        wrap.addEventListener('click', () => openLightbox(ev.imageData, `${ev.fromName || 'مستخدم'} • ${tm}`));
+        div.appendChild(wrap);
+      }
+
+      if (ev.audioData) {
+        const aud = document.createElement('audio');
+        aud.controls = true;
+        aud.src = ev.audioData;
+        div.appendChild(aud);
+      }
+
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+      if (!isOut) playDefaultToneOnce();
+    }
+
+    async function sendEvent(event, targetIds = null) {
+      const res = await fetch(`${baseUrl()}/api/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room: cfg.room,
+          clientId,
+          event: {
+            ...event,
+            fromId: clientId,
+            fromName: cfg.name,
+            fromPhone: cfg.phone,
+            fromEmail: cfg.email,
+            fromHandle: activeHandle(),
+            ts: Date.now()
+          },
+          targetIds
+        })
+      });
+      return res.ok;
+    }
+
+    function findPeer(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) return null;
+      return latestMembers.find(m => {
+        if (m.id === clientId) return false;
+        const vals = [m.name, m.phone, m.email, m.handle].filter(Boolean).map(v => String(v).trim().toLowerCase());
+        return vals.includes(q) || vals.some(v => v.includes(q));
+      }) || null;
+    }
+
+    function targetIdsFromField() {
+      const found = findPeer(document.getElementById('targetPeerInput').value);
+      return found ? [found.id] : null;
+    }
+
+    async function sendText() {
+      const inp = document.getElementById('msgInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      const ev = { kind: 'chat', text };
+      appendBubble({ ...ev, fromName: cfg.name, fromHandle: activeHandle(), ts: Date.now() }, true);
+      await sendEvent(ev, targetIdsFromField());
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', sendText);
+    document.getElementById('msgInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendText();
+    });
+
+    function bindImageInput(el) {
+      el.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const ev = { kind: 'chat', imageData: reader.result };
+          appendBubble({ ...ev, fromName: cfg.name, fromHandle: activeHandle(), ts: Date.now() }, true);
+          await sendEvent(ev, targetIdsFromField());
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+    }
+    bindImageInput(document.getElementById('attachInput'));
+    bindImageInput(document.getElementById('cameraInput'));
+
+    let recorder = null;
+    let chunks = [];
+    document.getElementById('micBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('micBtn');
+      if (!recorder || recorder.state === 'inactive') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          chunks = [];
+          recorder = new MediaRecorder(stream);
+          recorder.ondataavailable = e => chunks.push(e.data);
+          recorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const ev = { kind: 'chat', audioData: reader.result };
+              appendBubble({ ...ev, fromName: cfg.name, fromHandle: activeHandle(), ts: Date.now() }, true);
+              await sendEvent(ev, targetIdsFromField());
+            };
+            reader.readAsDataURL(blob);
+          };
+          recorder.start();
+          btn.classList.add('rec');
+        } catch (err) {
+          alert('تعذر الوصول للميكروفون: ' + err.message);
+        }
+      } else {
+        recorder.stop();
+        btn.classList.remove('rec');
+      }
+    });
+
+    // WebRTC المكالمات الصوتية والمرئية
+    const rtcConfig = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+
+    let pc = null;
+    let localStream = null;
+    let activePeerId = null;
+    let incomingOffer = null;
+    let iceQueue = [];
+
+    function setCallStatus(txt) {
+      document.getElementById('callStatusText').textContent = txt;
+    }
+
+    async function getMedia(withVideo) {
+      if (localStream) return localStream;
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: withVideo ? { facingMode: 'user' } : false
+      });
+      document.getElementById('localVideo').srcObject = localStream;
+      return localStream;
+    }
+
+    async function flushIce() {
+      if (!pc || !pc.remoteDescription) return;
+      while (iceQueue.length > 0) {
+        const c = iceQueue.shift();
+        try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {}
+      }
+    }
+
+    function createPeer(peerId) {
+      if (pc) pc.close();
+      iceQueue = [];
+      activePeerId = peerId;
+      pc = new RTCPeerConnection(rtcConfig);
+      if (localStream) {
+        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      }
+      pc.ontrack = e => {
+        stopCallRingtone();
+        if (e.streams && e.streams[0]) {
+          document.getElementById('remoteVideo').srcObject = e.streams[0];
+        }
+        setCallStatus('متصل مباشرة');
+      };
+      pc.onicecandidate = async e => {
+        if (e.candidate && activePeerId) {
+          await sendEvent({ kind: 'webrtc-ice', candidate: e.candidate }, [activePeerId]);
+        }
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc && ['disconnected', 'failed', 'closed'].includes(pc.connectionState)) {
+          stopCallRingtone();
+          setCallStatus('انتهى الاتصال');
+        }
+      };
+      return pc;
+    }
+
+    async function startCall(withVideo) {
+      try {
+        const q = document.getElementById('targetPeerInput').value.trim();
+        const others = latestMembers.filter(m => m.id !== clientId);
+        const peer = q ? findPeer(q) : others[0];
+        if (!peer) {
+          alert('لا يوجد طرف آخر متصل مطابق في الغرفة حالياً');
+          return;
+        }
+        showScreen('callScreen');
+        document.getElementById('callPeerName').textContent = peer.name || 'الطرف الآخر';
+        document.getElementById('remoteLabel').textContent = peer.name || 'الطرف الآخر';
+        setCallStatus('جاري الاتصال...');
+        startCallRingtone();
+        await getMedia(withVideo);
+        const conn = createPeer(peer.id);
+        const offer = await conn.createOffer();
+        await conn.setLocalDescription(offer);
+        await sendEvent({ kind: 'webrtc-offer', sdp: offer, withVideo }, [peer.id]);
+        setCallStatus('جاري الرنين...');
+      } catch (err) {
+        stopCallRingtone();
+        setCallStatus('خطأ: ' + err.message);
+      }
+    }
+
+    document.getElementById('voiceBtn').addEventListener('click', () => startCall(false));
+    document.getElementById('videoBtn').addEventListener('click', () => startCall(true));
+
+    document.getElementById('speakerBtn').addEventListener('click', e => {
+      e.currentTarget.classList.toggle('active');
+      const rem = document.getElementById('remoteVideo');
+      if (rem) rem.muted = false;
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', e => {
+      if (!localStream) return;
+      const track = localStream.getAudioTracks()[0];
+      if (!track) return;
+      track.enabled = !track.enabled;
+      e.currentTarget.classList.toggle('active', !track.enabled);
+      document.getElementById('muteBtnCaption').textContent = track.enabled ? 'Mute' : 'Unmute';
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      const info = `${baseUrl()} • الغرفة: ${cfg.room}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'WhatsApp Call', text: info });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(info);
+          setCallStatus('تم نسخ رابط الدعوة');
+        }
+      } catch {}
+    });
+
+    function endCall(sendSignal = true) {
+      stopCallRingtone();
+      if (sendSignal && activePeerId) {
+        sendEvent({ kind: 'webrtc-hangup' }, [activePeerId]).catch(() => {});
+      }
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      document.getElementById('localVideo').srcObject = null;
+      document.getElementById('remoteVideo').srcObject = null;
+      activePeerId = null;
+      incomingOffer = null;
+      iceQueue = [];
+      document.getElementById('incomingBar').classList.remove('show');
+      setCallStatus('تم إنهاء المكالمة');
+    }
+
+    document.getElementById('hangupBtn').addEventListener('click', () => endCall(true));
+
+    document.getElementById('acceptBtn').addEventListener('click', async () => {
+      stopCallRingtone();
+      if (!incomingOffer) return;
+      const offerEv = incomingOffer;
+      incomingOffer = null;
+      document.getElementById('incomingBar').classList.remove('show');
+      showScreen('callScreen');
+      document.getElementById('callPeerName').textContent = offerEv.fromName || 'الطرف الآخر';
+      document.getElementById('remoteLabel').textContent = offerEv.fromName || 'الطرف الآخر';
+      try {
+        await getMedia(Boolean(offerEv.withVideo));
+        const conn = createPeer(offerEv.fromId);
+        await conn.setRemoteDescription(new RTCSessionDescription(offerEv.sdp));
+        await flushIce();
+        const ans = await conn.createAnswer();
+        await conn.setLocalDescription(ans);
+        await sendEvent({ kind: 'webrtc-answer', sdp: ans }, [offerEv.fromId]);
+        setCallStatus('جاري إتمام الاتصال...');
+      } catch (err) {
+        setCallStatus('خطأ عند الرد: ' + err.message);
+      }
+    });
+
+    document.getElementById('rejectBtn').addEventListener('click', () => {
+      stopCallRingtone();
+      if (incomingOffer) sendEvent({ kind: 'webrtc-hangup' }, [incomingOffer.fromId]).catch(() => {});
+      incomingOffer = null;
+      document.getElementById('incomingBar').classList.remove('show');
+    });
+
+    async function handleEvent(ev) {
+      if (!ev || ev.fromId === clientId) return;
+      if (ev.kind === 'chat') {
+        appendBubble(ev, false);
+      } else if (ev.kind === 'webrtc-offer') {
+        incomingOffer = ev;
+        document.getElementById('incomingLabel').textContent =
+          `مكالمة ${ev.withVideo ? 'فيديو' : 'صوتية'} واردة من ${ev.fromName || 'طرف'}`;
+        document.getElementById('incomingBar').classList.add('show');
+        startCallRingtone();
+      } else if (ev.kind === 'webrtc-answer' && pc) {
+        stopCallRingtone();
+        await pc.setRemoteDescription(new RTCSessionDescription(ev.sdp));
+        await flushIce();
+        setCallStatus('تم الرد، جاري ربط الصوت/الفيديو...');
+      } else if (ev.kind === 'webrtc-ice' && ev.candidate) {
+        if (pc && pc.remoteDescription) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(ev.candidate)); } catch {}
+        } else {
+          iceQueue.push(ev.candidate);
+        }
+      } else if (ev.kind === 'webrtc-hangup') {
+        endCall(false);
+      }
+    }
+
+    let latestMembers = [];
+    function renderMembers(members) {
+      latestMembers = members || [];
+      const others = latestMembers.filter(m => m.id !== clientId);
+      const sub = document.getElementById('headerSub');
+      if (others.length === 0) {
+        sub.textContent = `${cfg.name} • ${activeHandle()}`;
+      } else {
+        sub.textContent = others.map(m => m.name || m.phone || m.email || 'متصل').join('، ');
+      }
+    }
+
+    async function join() {
+      const res = await fetch(`${baseUrl()}/api/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room: cfg.room,
+          clientId,
+          name: cfg.name,
+          phone: cfg.phone,
+          email: cfg.email,
+          handle: activeHandle()
+        })
+      });
+      if (!res.ok) throw new Error('Join failed');
+      const data = await res.json();
+      renderMembers(data.members || []);
+      setNetStatus('ok', 'متصل');
+    }
+
+    let polling = false;
+    async function poll() {
+      if (polling) return;
+      polling = true;
+      try {
+        const res = await fetch(`${baseUrl()}/api/poll?room=${encodeURIComponent(cfg.room)}&clientId=${encodeURIComponent(clientId)}`);
+        if (!res.ok) throw new Error('Poll failed');
+        const data = await res.json();
+        renderMembers(data.members || []);
+        setNetStatus('ok', 'متصل');
+        for (const ev of (data.events || [])) {
+          await handleEvent(ev);
+        }
+      } catch {
+        setNetStatus('err', 'غير متصل');
+      } finally {
+        polling = false;
+      }
+    }
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      cfg = {
+        ...cfg,
+        name: document.getElementById('cfgName').value.trim() || 'مستخدم واتساب',
+        phone: document.getElementById('cfgPhone').value.trim(),
+        email: document.getElementById('cfgEmail').value.trim(),
+        mode: document.getElementById('cfgMode').value === 'email' ? 'email' : 'phone',
+        room: document.getElementById('cfgRoom').value.trim() || 'whatsapp-room',
+        serverUrl: document.getElementById('cfgServer').value.trim() || defaultCfg.serverUrl
+      };
+      localStorage.setItem('wa_cfg', JSON.stringify(cfg));
+      syncUI();
+      try {
+        await join();
+        showScreen('chatScreen');
+      } catch {
+        setNetStatus('err', 'تحقق من النفق');
+      }
+    });
+
+    document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+      stopCallRingtone();
+      localStorage.removeItem('wa_cfg');
+      cfg = { ...defaultCfg };
+      syncUI();
+      join().catch(() => setNetStatus('err', 'غير متصل'));
+    });
+
+    window.addEventListener('beforeunload', () => endCall(false));
+
+    syncUI();
+    join().catch(() => setNetStatus('err', 'غير متصل'));
+    setInterval(poll, 1200);
+  </script>
+</body>
+</html>
