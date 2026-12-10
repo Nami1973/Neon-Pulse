@@ -1,0 +1,9 @@
+{
+  "name": "neon-pulse-server",
+  "version": "1.0.0",
+  "description": "Neon Pulse signaling and chat server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
